@@ -1,1 +1,737 @@
-hello world
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>For You 🎉</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #dff4ff 0%, #b8e3ff 50%, #86c8ff 100%);
+      font-family: 'Georgia', serif;
+      overflow: hidden;
+    }
+
+    .container {
+      perspective: 1500px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* Floating hearts background */
+    .hearts-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .floating-heart {
+      position: absolute;
+      font-size: 20px;
+      animation: float-up 6s ease-in infinite;
+      opacity: 0.6;
+    }
+
+    @keyframes float-up {
+      0% {
+        transform: translateY(100vh) rotate(0deg);
+        opacity: 0;
+      }
+      10% {
+        opacity: 0.6;
+      }
+      90% {
+        opacity: 0.6;
+      }
+      100% {
+        transform: translateY(-100px) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    /* Envelope styles */
+    .envelope-wrapper {
+      position: relative;
+      z-index: 10;
+    }
+
+    .envelope {
+      position: relative;
+      width: 320px;
+      height: 220px;
+      cursor: pointer;
+      transition: transform 0.3s ease;
+    }
+
+    .envelope:hover {
+      transform: scale(1.05);
+    }
+
+    .envelope.opened {
+      pointer-events: none;
+    }
+
+    .envelope-body {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(145deg, #ffd6e2, #f8b9cc);
+      border-radius: 10px;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+    }
+
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 50%;
+      background: linear-gradient(145deg, #f8b9cc, #e89ab4);
+      clip-path: polygon(0 0, 50% 100%, 100% 0);
+      transform-origin: top center;
+      transition: transform 0.6s ease;
+      z-index: 2;
+    }
+
+    .envelope.opened .envelope-flap {
+      transform: rotateX(180deg);
+    }
+
+    .envelope-front {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 60%;
+      background: linear-gradient(145deg, #ffd6e2, #f8b9cc);
+      border-radius: 0 0 10px 10px;
+      z-index: 3;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .envelope-heart {
+      font-size: 50px;
+      animation: pulse 1.5s ease infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+
+    .envelope-text {
+      position: absolute;
+      bottom: -50px;
+      width: 100%;
+      text-align: center;
+      color: #1e40af;
+      font-size: 18px;
+      font-style: italic;
+      transition: opacity 0.3s ease;
+    }
+
+    .envelope.opened .envelope-text {
+      opacity: 0;
+    }
+
+    /* Card styles */
+    .card-wrapper {
+      position: absolute;
+      width: 280px;
+      height: 380px;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 5;
+      perspective: 1500px;
+      transition: width 0.5s ease, transform 0.5s ease;
+    }
+
+    .card-wrapper.visible {
+      opacity: 1;
+      pointer-events: auto;
+      animation: card-rise 1s ease forwards;
+    }
+
+    .card-wrapper.expanded {
+      width: 560px;
+      transform: translate(-50%, -60%) scale(1);
+    }
+
+    @keyframes card-rise {
+      0% {
+        transform: translate(-50%, 0%) scale(0.5);
+        opacity: 0;
+      }
+      100% {
+        transform: translate(-50%, -60%) scale(1);
+        opacity: 1;
+      }
+    }
+
+    .card {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      cursor: pointer;
+    }
+
+    /* Card front cover (folds open to the left) */
+    .card-cover {
+      position: absolute;
+      width: 280px;
+      height: 100%;
+      right: 0;
+      background: linear-gradient(145deg, #eff6ff, #dbeafe);
+      border-radius: 8px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      transform-origin: left center;
+      transition: transform 0.8s ease;
+      transform-style: preserve-3d;
+      z-index: 2;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      backface-visibility: hidden;
+    }
+
+    .card-cover-back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(145deg, #dbeafe, #bfdbfe);
+      border-radius: 8px;
+      transform: rotateY(180deg);
+      backface-visibility: hidden;
+    }
+
+    .card.opened .card-cover {
+      transform: rotateY(-180deg);
+      z-index: 0;
+    }
+
+    .card-cover h2 {
+      font-size: 28px;
+      color: #1d4ed8;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .card-cover p {
+      font-size: 18px;
+      color: #1e40af;
+      text-align: center;
+      padding: 0 30px;
+      line-height: 1.6;
+    }
+
+    .card-cover .heart-decoration {
+      font-size: 60px;
+      margin-bottom: 20px;
+    }
+
+    .card-cover .tap-hint {
+      position: absolute;
+      bottom: 20px;
+      font-size: 14px;
+      color: #1e40af;
+      opacity: 0.6;
+      animation: fade-pulse 2s ease infinite;
+    }
+
+    /* Card inside - two panel layout */
+    .card-inside {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      border-radius: 8px;
+      overflow: hidden;
+      z-index: 1;
+      opacity: 0;
+      transition: opacity 0.4s ease 0.4s;
+    }
+
+    .card.opened .card-inside {
+      opacity: 1;
+      z-index: 5;
+    }
+
+    /* Left panel - image */
+    .card-left {
+      width: 50%;
+      height: 100%;
+      background: linear-gradient(145deg, #eff6ff, #dbeafe);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 15px;
+      border-radius: 8px 0 0 8px;
+      box-shadow: inset -2px 0 10px rgba(0,0,0,0.05);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .page-image {
+      position: absolute;
+      top: 15px;
+      left: 15px;
+      right: 15px;
+      bottom: 15px;
+      width: calc(100% - 30px);
+      height: calc(100% - 30px);
+      object-fit: cover;
+      object-position: center 25%;
+      border-radius: 8px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+      display: none;
+      z-index: 10;
+    }
+
+    .page-image.active {
+      display: block;
+    }
+
+    .photo-placeholder {
+      display: none;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      font-size: 18px;
+      font-weight: 700;
+      color: #1e40af;
+      background: repeating-linear-gradient(
+        -45deg,
+        #dbeafe,
+        #dbeafe 12px,
+        #eff6ff 12px,
+        #eff6ff 24px
+      );
+      border: 2px dashed #93c5fd;
+      padding: 12px;
+    }
+
+    .photo-placeholder.active {
+      display: flex !important;
+    }
+
+    #img2 {
+      object-position: 38% 25% !important;
+    }
+
+    #img3 {
+      object-position: center 50% !important;
+    }
+
+    /* Right panel - text */
+    .card-right {
+      width: 50%;
+      height: 100%;
+      background: linear-gradient(145deg, #f8fbff, #eff6ff);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      padding: 20px;
+      border-radius: 0 8px 8px 0;
+      position: relative;
+    }
+
+    .card-inside-content {
+      text-align: center;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 0.5s ease 0.6s;
+    }
+
+    .card.opened .card-inside-content {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Inside pages that cycle through */
+    .inside-page {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .inside-page.active {
+      display: flex;
+    }
+
+    .inside-page h2 {
+      font-size: 24px;
+      color: #1d4ed8;
+      margin-bottom: 15px;
+    }
+
+    .inside-page p {
+      font-size: 16px;
+      color: #1e40af;
+      line-height: 1.6;
+    }
+
+    .inside-page .big-heart {
+      font-size: 60px;
+      margin-top: 15px;
+      animation: heartbeat 1s ease infinite;
+    }
+
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      25% { transform: scale(1.1); }
+      40% { transform: scale(1); }
+      60% { transform: scale(1.1); }
+    }
+
+    @keyframes fade-pulse {
+      0%, 100% { opacity: 0.4; }
+      50% { opacity: 0.8; }
+    }
+
+    .tap-hint-inside {
+      position: absolute;
+      bottom: 15px;
+      font-size: 12px;
+      color: #1e40af;
+      opacity: 0;
+      animation: fade-pulse 2s ease infinite;
+      transition: opacity 0.3s ease 0.8s;
+    }
+
+    .card.opened .tap-hint-inside {
+      opacity: 0.6;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Mobile responsive styles */
+    @media (max-width: 600px) {
+      .envelope {
+        width: 260px;
+        height: 180px;
+      }
+
+      .envelope-heart {
+        font-size: 40px;
+      }
+
+      .envelope-text {
+        font-size: 16px;
+        bottom: -40px;
+      }
+
+      /* Card is horizontal on mobile */
+      .card-wrapper {
+        width: 280px;
+        height: 200px;
+      }
+
+      .card-wrapper.expanded {
+        width: 90vw;
+        max-width: 320px;
+        height: 500px;
+      }
+
+      .card {
+        height: 100%;
+      }
+
+      /* Card cover opens vertically (flips up) */
+      .card-cover {
+        width: 100%;
+        height: 200px;
+        right: auto;
+        bottom: 0;
+        transform-origin: top center;
+      }
+
+      .card.opened .card-cover {
+        transform: rotateX(180deg);
+      }
+
+      .card-cover h2 {
+        font-size: 20px;
+        padding: 0 15px;
+      }
+
+      .card-cover .heart-decoration {
+        font-size: 45px;
+        margin-bottom: 10px;
+      }
+
+      .card-cover .tap-hint {
+        bottom: 15px;
+      }
+
+      /* Inside stacks vertically */
+      .card-inside {
+        flex-direction: column;
+        height: 100%;
+      }
+
+      .card-left {
+        width: 100%;
+        height: 50%;
+        border-radius: 8px 8px 0 0;
+        box-shadow: inset 0 -2px 10px rgba(0,0,0,0.05);
+      }
+
+      .page-image {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        right: 10px;
+        bottom: 10px;
+        width: calc(100% - 20px);
+        height: calc(100% - 20px);
+        object-fit: cover;
+        object-position: center 25%;
+      }
+
+      #img3 {
+        object-position: center 50% !important;
+      }
+
+      .card-right {
+        width: 100%;
+        height: 50%;
+        border-radius: 0 0 8px 8px;
+        padding: 20px 15px;
+      }
+
+      .inside-page h2 {
+        font-size: 18px;
+        margin-bottom: 10px;
+      }
+
+      .inside-page .big-heart {
+        font-size: 45px;
+        margin-top: 10px;
+      }
+
+      .tap-hint-inside {
+        bottom: 8px;
+        font-size: 11px;
+      }
+    }
+
+    @media (max-width: 380px) {
+      .envelope {
+        width: 220px;
+        height: 150px;
+      }
+
+      .card-wrapper {
+        width: 240px;
+        height: 170px;
+      }
+
+      .card-wrapper.expanded {
+        max-width: 280px;
+        height: 450px;
+      }
+
+      .card-cover h2 {
+        font-size: 18px;
+      }
+
+      .inside-page h2 {
+        font-size: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="hearts-bg" id="hearts-bg"></div>
+
+  <div class="container">
+    <!-- Envelope -->
+    <div class="envelope-wrapper" id="envelope-wrapper">
+      <div class="envelope" id="envelope">
+        <div class="envelope-body"></div>
+        <div class="envelope-flap"></div>
+        <div class="envelope-front">
+          <span class="envelope-heart">🎁</span>
+        </div>
+        <div class="envelope-text">tap to open</div>
+      </div>
+
+      <!-- Card that rises from envelope -->
+      <div class="card-wrapper" id="card-wrapper">
+        <div class="card" id="card">
+          <!-- Front cover of card -->
+          <div class="card-cover" id="card-cover">
+            <div class="card-cover-back"></div>
+            <span class="heart-decoration">💕</span>
+            <h2>to our smart and beautiful friend: enji kim</h2>
+            <div class="tap-hint">tap to open</div>
+          </div>
+
+          <!-- Inside of card - two panels -->
+          <div class="card-inside" id="card-inside">
+            <!-- Left side - images -->
+            <div class="card-left">
+              <img src="Assets/enji.JPEG" alt="" class="page-image active" id="img1">
+              <img src="Assets/IMG_6756.jpeg" alt="" class="page-image" id="img5">
+              <img src="Assets/IMG_7499.jpeg" alt="" class="page-image" id="img6">
+              <img src="Assets/IMG_3507.jpeg" alt="" class="page-image" id="img2">
+              <img src="Assets/TF-Mask-Glo-Media-2.jpeg" alt="" class="page-image" id="img3">
+              <img src="Assets/IMG_6613.jpeg" alt="" class="page-image" id="img4">
+            </div>
+
+            <!-- Right side - text -->
+            <div class="card-right">
+              <div class="card-inside-content">
+                <!-- Page 1 inside -->
+                <div class="inside-page active" id="page1">
+                  <h2>happy 31st birthday &lt;3</h2>
+                </div>
+
+                <!-- New step (after Page 1) -->
+                <div class="inside-page" id="page5">
+                  <h2>WE LOVE YOU SO MUCH &lt;3</h2>
+                </div>
+
+                <!-- New step (after Page 5) -->
+                <div class="inside-page" id="page6">
+                  <h2>wishing you another year of health, happines, and love</h2>
+                </div>
+
+                <!-- Page 2 inside -->
+                <div class="inside-page" id="page2">
+                  <h2>thanks for always being there for us, making us laugh, and always being DOWN.</h2>
+                </div>
+
+                <!-- Page 3 inside -->
+                <div class="inside-page" id="page3">
+                  <h2>here's a sneak peak of your gift. (it's under your bed)</h2>
+                  <div class="big-heart">🎂</div>
+                </div>
+
+                <!-- Page 4 inside -->
+                <div class="inside-page" id="page4">
+                  <h2>Love - WAGS</h2>
+                </div>
+              </div>
+              <div class="tap-hint-inside">tap to continue</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Create floating hearts
+    function createFloatingHearts() {
+      const container = document.getElementById('hearts-bg');
+      const hearts = ['🎉', '🥳', '🎂', '🎈', '🎁', '✨', '🩵', '💙'];
+
+      for (let i = 0; i < 15; i++) {
+        const heart = document.createElement('div');
+        heart.className = 'floating-heart';
+        heart.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+        heart.style.left = Math.random() * 100 + '%';
+        heart.style.animationDelay = Math.random() * 6 + 's';
+        heart.style.fontSize = (15 + Math.random() * 20) + 'px';
+        container.appendChild(heart);
+      }
+    }
+    createFloatingHearts();
+
+    // Elements
+    const envelope = document.getElementById('envelope');
+    const cardWrapper = document.getElementById('card-wrapper');
+    const card = document.getElementById('card');
+    const cardCover = document.getElementById('card-cover');
+    const cardInside = document.getElementById('card-inside');
+
+    // Inside pages and images
+    const insidePages = ['page1', 'page5', 'page6', 'page2', 'page3', 'page4'];
+    const pageImages = ['img1', 'img5', 'img6', 'img2', 'img3', 'img4'];
+    let currentPage = 0;
+    let cardIsOpen = false;
+
+    // Click envelope to open and reveal card
+    envelope.addEventListener('click', () => {
+      envelope.classList.add('opened');
+      setTimeout(() => {
+        cardWrapper.classList.add('visible');
+      }, 400);
+    });
+
+    // Click card cover to open the card
+    cardCover.addEventListener('click', (e) => {
+      if (!cardIsOpen) {
+        e.stopPropagation();
+        cardWrapper.classList.add('expanded');
+        setTimeout(() => {
+          card.classList.add('opened');
+        }, 300);
+        cardIsOpen = true;
+      }
+    });
+
+    // Click inside of card to cycle through pages
+    cardInside.addEventListener('click', () => {
+      if (!cardIsOpen) return;
+
+      // Don't do anything if we're on the last page
+      if (currentPage >= insidePages.length - 1) return;
+
+      // Hide current page
+      document.getElementById(insidePages[currentPage]).classList.remove('active');
+
+      // Hide current image (if exists)
+      if (pageImages[currentPage]) {
+        document.getElementById(pageImages[currentPage]).classList.remove('active');
+      }
+
+      // Show next page
+      currentPage++;
+      if (currentPage < insidePages.length) {
+        document.getElementById(insidePages[currentPage]).classList.add('active');
+
+        // Show next image (if exists, otherwise keep last one visible)
+        if (pageImages[currentPage]) {
+          document.getElementById(pageImages[currentPage]).classList.add('active');
+        } else {
+          // Keep the last image visible for final page
+          document.getElementById('img2').classList.add('active');
+        }
+      }
+
+      // Hide tap hint on final page
+      if (currentPage >= insidePages.length - 1) {
+        document.querySelector('.tap-hint-inside').style.display = 'none';
+      }
+    });
+  </script>
+</body>
+</html>
